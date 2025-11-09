@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DHCP IP Assignment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .result-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .result-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .result-item {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            width: 150px;
+            color: #555;
+        }
+        
+        .result-value {
+            color: #333;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .error-box {
+            background: #fff0f0;
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            border-radius: 8px;
+            color: #c0392b;
+            margin-top: 20px;
+        }
+        
+        .link-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        
+        .link-button:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 DHCP IP Assignment System</h1>
+            <p>Network Automation with Python & Django</p>
+        </div>
+        
+        <div class="card">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="{{ form.mac_address.id_for_label }}">MAC Address:</label>
+                    {{ form.mac_address }}
+                    <small style="color: #666;">Format: 00:1A:2B:3C:4D:5E</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.dhcp_version.id_for_label }}">DHCP Version:</label>
+                    {{ form.dhcp_version }}
+                </div>
+                
+                <button type="submit" class="btn">Assign IP Address</button>
+            </form>
+            
+            {% if error %}
+            <div class="error-box">
+                <strong>❌ Error:</strong> {{ error }}
+            </div>
+            {% endif %}
+            
+            {% if result %}
+            <div class="result-box">
+                <h3>✅ IP Assignment Successful</h3>
+                
+                <div class="result-item">
+                    <span class="result-label">MAC Address:</span>
+                    <span class="result-value">{{ result.mac_address }}</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">DHCP Version:</span>
+                    <span class="result-value">{{ result.dhcp_version }}</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">Assigned IP:</span>
+                    <span class="result-value">{{ result.assigned_ip }}</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">Lease Time:</span>
+                    <span class="result-value">{{ result.lease_time }}</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">Timestamp:</span>
+                    <span class="result-value">{{ result.timestamp }}</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">MAC Parity:</span>
+                    <span class="result-value">{{ result.mac_parity }}</span>
+                </div>
+            </div>
+            {% endif %}
+            
+            <a href="{% url 'network:view_leases' %}" class="link-button">📋 View All Leases</a>
+        </div>
+    </div>
+</body>
+</html>
